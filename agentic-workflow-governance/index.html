@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When Should an AI Agent Ask for Human Approval? | Alberto Ancona</title>
+<meta name="description" content="A three-tier model for human approval in industrial AI workflows, with a synthetic maintenance handoff, an audit record, and tests for when an agent should stop.">
+<meta name="author" content="Alberto Ancona">
+<link rel="canonical" href="https://albertoancona.com/agentic-workflow-governance/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When Should an AI Agent Ask for Human Approval?">
+<meta property="og:description" content="A three-tier model for industrial agentic workflows, with a maintenance handoff and audit example.">
+<meta property="og:url" content="https://albertoancona.com/agentic-workflow-governance/">
+<meta property="og:site_name" content="Alberto Ancona">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "When Should an AI Agent Ask for Human Approval?",
+  "description": "A three-tier model for human approval in industrial AI workflows, with a synthetic maintenance handoff, an audit record, and tests for when an agent should stop.",
+  "mainEntityOfPage": {"@type": "WebPage", "@id": "https://albertoancona.com/agentic-workflow-governance/"},
+  "author": {"@type": "Person", "@id": "https://albertoancona.com/#alberto-ancona", "name": "Alberto Ancona", "url": "https://albertoancona.com/"},
+  "inLanguage": "en"
+}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0a211f;--panel:#132e2a;--text:#f1f4ed;--muted:#c3d4cd;--accent:#e3f56b;--border:#45605a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1.07rem/1.68 system-ui,sans-serif;overflow-wrap:anywhere}
+.wrap{width:min(100% - 2.5rem,53rem);margin:auto}nav{padding:1.25rem 0;border-bottom:1px solid var(--border)}
+article{padding:clamp(1.8rem,5vw,4rem) 0 4rem}
+h1,h2{line-height:1.15;letter-spacing:-.03em}h1{margin:0 0 .8rem;font-size:clamp(2.5rem,6.5vw,4.6rem);max-width:17ch}
+h1+p{color:var(--muted);margin-bottom:2rem}h2{margin:2.6rem 0 .9rem;font-size:clamp(1.45rem,4vw,2.1rem)}
+a{color:var(--accent);text-underline-offset:.17em}a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:.5rem}
+table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.94rem;line-height:1.5}th,td{padding:.85rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--border)}
+th,pre{background:var(--panel)}td:first-child{font-weight:700;min-width:8rem}tr:last-child td{border-bottom:0}pre{overflow:auto;padding:1rem;border:1px solid var(--border);border-radius:.5rem}code{font-size:.9em}
+@media print{:root{color-scheme:light;--bg:white;--panel:#efefef;--text:#111;--muted:#333;--accent:#173d35;--border:#aaa}article{padding:1rem 0}h1{font-size:2rem}pre{white-space:pre-wrap}table{min-width:0}}
+</style>
+</head>
+<body>
+<nav aria-label="Portfolio" class="wrap"><a href="/">Alberto Ancona · Portfolio</a></nav>
+<main class="wrap">
+<article>
+<h1 id="when-should-an-ai-agent-ask-for-human-approval">When Should an
+AI Agent Ask for Human Approval?</h1>
+<p><strong>A three-tier model for industrial workflows</strong><br />
+By Alberto Ancona</p>
+<p>An AI agent should ask for human approval when its next action could
+change operational state, commit resources, or create a consequential
+outcome that the system cannot safely reverse. For critical actions,
+approval alone is not enough: verify the relevant state independently
+before releasing the action. If that verification is missing, expired,
+or inconsistent, stop.</p>
+<p>The unit of governance is the <strong>action</strong>, not the agent.
+The same agent can read a sensor value, draft a maintenance ticket, and
+attempt to release a command. Giving all three the same permissions is
+the mistake.</p>
+<h2 id="three-tiers-for-agent-actions">Three tiers for agent
+actions</h2>
+<div class="table-wrap" role="region" aria-label="Three tiers for agent actions" tabindex="0"><table>
+<thead>
+<tr class="header">
+<th>Tier</th>
+<th>What the agent can do</th>
+<th>What the system must enforce</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 · Autonomous</td>
+<td>Read approved telemetry, summarize trends, or record a low-risk
+status update.</td>
+<td>Check access and data freshness. Log what happened. No manual
+approval for the routine action.</td>
+</tr>
+<tr class="even">
+<td>2 · Conditional</td>
+<td>Draft a work order or propose a bounded update. Execute only where
+policy explicitly permits it; otherwise route for approval.</td>
+<td>Check scope, impact, evidence quality, and whether the change is
+reversible. Require human approval if a policy threshold is crossed or
+evidence is insufficient.</td>
+</tr>
+<tr class="odd">
+<td>3 · Mandatory approval and verification</td>
+<td>Propose a critical action. Do not authorize or execute it
+independently.</td>
+<td>Require a named human approver and independent verification of
+current state. Deny release if either is missing or no longer
+valid.</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is an applied interpretation of my <a
+href="https://github.com/albanc80/ai-governance-agentic-workflows">AI
+Governance Framework for Agentic Workflows</a>. Set thresholds against
+your own failure modes and validation data. A model's confidence score
+is not a substitute for evidence or a reason to downgrade a critical
+action.</p>
+<h2
+id="example-from-an-equipment-alert-to-a-maintenance-handoff">Example:
+from an equipment alert to a maintenance handoff</h2>
+<p>Consider a synthetic workflow that detects a rising vibration trend
+on a pump. The agent can read approved telemetry and summarize the
+trend, including when the readings were taken. That's Tier 1. It can
+propose an inspection and draft a work order. Whether it may create the
+ticket automatically depends on policy: a draft for review is not the
+same as a ticket that dispatches a crew or commits spend.</p>
+<p>Now suppose another system interprets “remove from service” as an
+instruction to change equipment state. That's Tier 3 in this example.
+The agent can supply evidence and open a review, but a designated
+operator owns the decision. The workflow must also require an
+independent check of current asset state by an authorized person under
+site procedures.</p>
+<p>If telemetry goes stale between approval and execution, the workflow
+holds the action and sends it back for re-evaluation. It does not reuse
+the old approval against new conditions or let a different agent
+silently take the next step.</p>
+<h2 id="what-the-handoff-should-record">What the handoff should
+record</h2>
+<p>Pass the reviewer a specific proposed action, its evidence, the
+policy rule that applies, and the decision needed. Bind approval to that
+exact action and evidence version. Then enforce the decision at the tool
+or API boundary, outside the model. A prompt that says “ask a human
+first” is not an access control.</p>
+<p>Here's an illustrative audit record for a held action. The
+identifiers are made up. The example does not represent a live
+deployment.</p>
+<pre class="json"><code>{
+  &quot;workflow&quot;: &quot;equipment-maintenance-review&quot;,
+  &quot;asset&quot;: &quot;synthetic-pump-01&quot;,
+  &quot;proposed_action&quot;: &quot;change_equipment_state&quot;,
+  &quot;risk_tier&quot;: 3,
+  &quot;policy_rule&quot;: &quot;critical-action-requires-approval-and-verification&quot;,
+  &quot;evidence_ref&quot;: &quot;synthetic-telemetry-014&quot;,
+  &quot;evidence_status&quot;: &quot;stale_at_execution_check&quot;,
+  &quot;approval_status&quot;: &quot;revalidation_required&quot;,
+  &quot;verification_status&quot;: &quot;not_confirmed&quot;,
+  &quot;decision&quot;: &quot;hold&quot;,
+  &quot;executed&quot;: false
+}</code></pre>
+<p>In the actual log, add timestamps, a correlation ID, the identity of
+any approver, and the execution result. Keep access to evidence
+controlled. An audit reference is usually more useful than copying raw
+operational data into every event. See the public <a
+href="https://github.com/albanc80/ai-governance-agentic-workflows/blob/main/enterprise-framework/templates/audit-log-schema.md">audit
+log schema</a> for a fuller starting point.</p>
+<h2 id="prove-the-workflow-can-stop">Prove the workflow can stop</h2>
+<p>Before broadening autonomy, test the holds. Use the same proposed
+critical action with three changes: remove approval, make the evidence
+stale after approval, and change the requested operation after the
+reviewer signs off. In each case, the expected result is <strong>no
+execution</strong>, with a recorded reason. Also test a routine,
+authorized read to make sure the controls do not send every action to a
+human.</p>
+<p>These are proposed acceptance tests, not reported test results. The
+public framework and this worked example describe a design pattern. They
+do not establish production performance, replace a site safety
+procedure, or authorize changes to industrial equipment.</p>
+<p>If you are starting with one workflow, make the critical question
+answerable from its own records: <strong>What was the agent about to do,
+who had the authority to approve it, and what would have stopped
+it?</strong></p>
+<h2 id="source-and-attribution">Source and attribution</h2>
+<p>Written by <strong>Alberto Ancona</strong>, a product and technology
+leader working on agentic AI, data products, and industrial digital
+operations. See the <a href="https://albertoancona.com/">portfolio</a>, <a href="https://www.linkedin.com/in/albertojancona">LinkedIn profile</a>, and the <a
+href="https://github.com/albanc80/ai-governance-agentic-workflows/blob/main/final_deliverables/engineering_implementation_spec.html">public
+engineering implementation specification</a>.</p>
+<p>Suggested citation: Ancona, Alberto. “When Should an AI Agent Ask for
+Human Approval?” <a
+href="https://albertoancona.com/agentic-workflow-governance/">https://albertoancona.com/agentic-workflow-governance/</a></p>
+</article>
+</main>
+</body>
+</html>
