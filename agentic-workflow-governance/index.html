@@ -6,6 +6,9 @@
 <title>When Should an AI Agent Ask for Human Approval? | Alberto Ancona</title>
 <meta name="description" content="A three-tier model for human approval in industrial AI workflows, with a synthetic maintenance handoff, an audit record, and tests for when an agent should stop.">
 <meta name="author" content="Alberto Ancona">
+<meta name="theme-color" content="#073C45">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMyMkMzRTYiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmNoaXZvLCBIZWx2ZXRpY2EsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMEIxRjMzIiBsZXR0ZXItc3BhY2luZz0iLTEiPkFBPC90ZXh0Pjwvc3ZnPgo=" />
+<link rel="preload" href="/assets/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://albertoancona.com/agentic-workflow-governance/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="When Should an AI Agent Ask for Human Approval?">
@@ -24,22 +27,180 @@
 }
 </script>
 <style>
-:root{color-scheme:dark;--bg:#0a211f;--panel:#132e2a;--text:#f1f4ed;--muted:#c3d4cd;--accent:#e3f56b;--border:#45605a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:1.07rem/1.68 system-ui,sans-serif;overflow-wrap:anywhere}
-.wrap{width:min(100% - 2.5rem,53rem);margin:auto}nav{padding:1.25rem 0;border-bottom:1px solid var(--border)}
-article{padding:clamp(1.8rem,5vw,4rem) 0 4rem}
-h1,h2{line-height:1.15;letter-spacing:-.03em}h1{margin:0 0 .8rem;font-size:clamp(2.5rem,6.5vw,4.6rem);max-width:17ch}
-h1+p{color:var(--muted);margin-bottom:2rem}h2{margin:2.6rem 0 .9rem;font-size:clamp(1.45rem,4vw,2.1rem)}
-a{color:var(--accent);text-underline-offset:.17em}a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:.5rem}
-table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.94rem;line-height:1.5}th,td{padding:.85rem;vertical-align:top;text-align:left;border-bottom:1px solid var(--border)}
-th,pre{background:var(--panel)}td:first-child{font-weight:700;min-width:8rem}tr:last-child td{border-bottom:0}pre{overflow:auto;padding:1rem;border:1px solid var(--border);border-radius:.5rem}code{font-size:.9em}
-@media print{:root{color-scheme:light;--bg:white;--panel:#efefef;--text:#111;--muted:#333;--accent:#173d35;--border:#aaa}article{padding:1rem 0}h1{font-size:2rem}pre{white-space:pre-wrap}table{min-width:0}}
+@font-face {
+  font-family: Archivo;
+  src: url('/assets/archivo-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --petrol: #073c45;
+  --deep: #052e36;
+  --citron: #d2ef45;
+  --ivory: #f4f8ec;
+  --aqua: #c8e7df;
+  --line: #3b6b70;
+  font-family: Archivo, 'Helvetica Neue', sans-serif;
+  color: var(--ivory);
+  background: var(--petrol);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 320px;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+}
+a { color: var(--citron); text-underline-offset: 5px; }
+a:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--citron);
+  outline-offset: 5px;
+}
+::selection { background: var(--citron); color: var(--petrol); }
+.section-wrap, .site-header {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 4vw, 60px);
+}
+.site-header {
+  min-height: 96px;
+  padding-block: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.brand {
+  color: var(--ivory);
+  font-weight: 600;
+  letter-spacing: .1em;
+  font-size: 16px;
+  text-decoration: none;
+}
+.portfolio-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 13px 21px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.15;
+  background: var(--citron);
+  color: var(--deep);
+}
+.portfolio-nav a:hover { background: #e3ff66; }
+article {
+  max-width: 900px;
+  margin-inline: auto;
+  padding-block: clamp(40px, 6vw, 90px) 90px;
+}
+h1, h2 {
+  font-weight: 650;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+h1 {
+  margin: 0 0 24px;
+  font-size: clamp(38px, 6vw, 76px);
+  line-height: 1.06;
+  letter-spacing: -.04em;
+  font-weight: 700;
+}
+h1 + p {
+  color: var(--aqua);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 32px;
+  margin-bottom: 36px;
+}
+h1 + p strong {
+  color: var(--citron);
+  font-size: clamp(19px, 2.5vw, 24px);
+  font-weight: 500;
+}
+h2 {
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.14;
+  margin: 54px 0 20px;
+}
+p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+p strong { font-weight: 650; }
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  margin: 24px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 36rem;
+  font-size: 15px;
+  line-height: 1.55;
+}
+th, td {
+  padding: 18px;
+  vertical-align: top;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+th, pre { background: var(--deep); }
+td:first-child {
+  color: var(--citron);
+  font-weight: 600;
+  min-width: 8.5rem;
+}
+tr:last-child td { border-bottom: 0; }
+pre {
+  overflow: auto;
+  padding: 24px;
+  margin: 24px 0;
+  border: 1px solid var(--line);
+}
+code { font-size: .9em; }
+@media (max-width: 760px) {
+  .site-header { min-height: 80px; padding-block: 20px; gap: 12px; }
+  .brand { font-size: 13px; letter-spacing: .09em; }
+  .portfolio-nav a { font-size: 13px; min-height: 40px; padding: 12px 14px; }
+  article { padding-block: 36px 64px; }
+  h1 + p { padding-bottom: 24px; margin-bottom: 26px; }
+  h2 { margin-top: 40px; margin-bottom: 16px; }
+  p { font-size: 16px; line-height: 1.65; }
+  th, td { padding: 13px 14px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root {
+    color-scheme: light;
+    --petrol: white;
+    --deep: #efefef;
+    --ivory: #111;
+    --aqua: #333;
+    --citron: #173d35;
+    --line: #aaa;
+  }
+  .site-header { display: none; }
+  article { padding-block: 1rem; }
+  h1 { font-size: 2rem; }
+  pre { white-space: pre-wrap; }
+  table { min-width: 0; }
+}
 </style>
 </head>
 <body>
-<nav aria-label="Portfolio" class="wrap"><a href="/">Alberto Ancona · Portfolio</a></nav>
-<main class="wrap">
+<header class="site-header">
+  <a class="brand" href="/" aria-label="Alberto Ancona, portfolio home">ALBERTO ANCONA</a>
+  <nav class="portfolio-nav" aria-label="Portfolio">
+    <a href="/#insights">Back to Insights</a>
+  </nav>
+</header>
+<main class="section-wrap">
 <article>
 <h1 id="when-should-an-ai-agent-ask-for-human-approval">When Should an
 AI Agent Ask for Human Approval?</h1>
@@ -167,9 +328,6 @@ leader working on agentic AI, data products, and industrial digital
 operations. See the <a href="https://albertoancona.com/">portfolio</a>, <a href="https://www.linkedin.com/in/albertojancona">LinkedIn profile</a>, and the <a
 href="https://github.com/albanc80/ai-governance-agentic-workflows/blob/main/final_deliverables/engineering_implementation_spec.html">public
 engineering implementation specification</a>.</p>
-<p>Suggested citation: Ancona, Alberto. “When Should an AI Agent Ask for
-Human Approval?” <a
-href="https://albertoancona.com/agentic-workflow-governance/">https://albertoancona.com/agentic-workflow-governance/</a></p>
 </article>
 </main>
 </body>
